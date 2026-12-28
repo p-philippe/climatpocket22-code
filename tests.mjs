@@ -7,10 +7,10 @@ const model=runInNewContext(defs+';({effect, planted, growth, shoreShield, episo
 const moves=seq=>seq.map(b=>b && ({project:b[0],site:b[1]}))
 const paths=[
   [[0,1],[4,7],[2,3],[5,5],[0,4],[3,2]],
-  [[2,3],[5,5],[2,1],[4,7],[1,6],[4,4]],
+  [[6,8],[2,1],[2,3],[5,5],[1,0],[4,7]],
   [[2,0],[1,6],[0,4],[3,2],[0,7],[5,5]],
   [[0,4],[4,7],[5,5],[5,2],[1,6],[2,1]],
-  [[1,0],[5,5],[2,3],[1,6],[2,1],[4,7]]
+  [[5,5],[2,1],[1,6],[2,3],[1,0],[4,7]]
 ]
 const snapshot=state=>JSON.stringify([state.current,state.money])
 for(const [i,path] of paths.entries()){
@@ -43,7 +43,7 @@ assert(model.validate(legacy))
 assert.equal(model.projection(legacy).money,20)
 assert(!model.validate({...legacy,plan:{project:2,site:3}}))
 assert(!model.validate({...legacy,history:[...legacy.history,legacy.plan],plan:{project:0,site:2}}))
-const failed={...legacy,history:[...legacy.history,legacy.plan,null,{project:1,site:0}],plan:null}
+const failed={...legacy,history:[...legacy.history,legacy.plan,null,null],plan:null}
 assert.equal(model.simulate(failed).won,false)
 const alternate=model.secondChance(failed)
 assert(alternate.won)
@@ -76,9 +76,10 @@ console.log('Pousse des plantations et submersion marine validées')
 // Upkeep holds back rain for a while, can be repeated, and never replaces building.
 const river={project:6,site:8}, drains={project:7,site:9}
 const avoided=(mission,...history)=>model.simulate({...model.newGame(false,mission),history}).results.map(r=>r.cared[0]).join()
-assert.equal(avoided(0,river,null,null,null),'8,0,0,2')
-assert.equal(avoided(0,river,null,null,river),'8,0,0,8')
-assert.equal(avoided(0,drains,null,null,null),'12,0,0,0')
+assert.equal(avoided(0,river,null,null,null),'16,0,0,4')
+assert.equal(avoided(0,river,null,null,river),'16,0,0,16')
+assert.equal(avoided(0,drains,null,null,null),'20,0,0,0')
+assert.equal(avoided(0,null,null,drains,null),'0,0,0,10')
 assert.equal(avoided(1,null,null,null,null,null,drains),'0,0,0,0,0,0')
 assert.equal(avoided(4,null,river),'0,0')
 assert.equal(avoided(0,null,river),'0,0')

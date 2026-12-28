@@ -15,8 +15,8 @@ Télécharge [Climat-Pocket.html](./Climat-Pocket.html) avec le bouton de télé
 La règle complète s’ouvre à tout moment depuis le bouton **Règle du jeu**.
 
 - Consulte le calendrier pour anticiper les six épisodes météo.
-- Avec 100 pièces au départ, installe au maximum un projet par tour. Tu reçois 10 pièces entre les tours.
-- Compare les risques avec et sans le projet. Un emplacement étoilé donne un bonus de 4 points sur l’un des risques. Les arbres ne rafraîchissent vraiment que près des maisons.
+- Avec 100 pièces au départ, installe au maximum un aménagement par tour. Tu reçois 10 pièces entre les tours.
+- Compare les risques avec et sans l’aménagement. Un emplacement étoilé donne un bonus de 4 points sur l’un des risques. Les arbres ne rafraîchissent vraiment que près des maisons.
 - Les arbres et les haies donnent la moitié de leur effet à la plantation, puis le reste à la fin du tour suivant.
 - Face à une submersion marine, seule la zone humide de l’estuaire protège.
 - Termine le sixième tour avec les trois jauges à 50 % ou moins. Pour deux étoiles, vise 45 % ou moins. Pour trois étoiles, vise 40 % ou moins.
@@ -55,7 +55,7 @@ Modifie les fichiers de `jeu/`, puis relance la compilation pour mettre à jour 
 | --- | --- |
 | [jeu/model.js](./jeu/model.js) | Scénarios, aménagements, budget et calcul des risques |
 | [jeu/game.js](./jeu/game.js) | Carte, interactions, animations, journal et sauvegarde locale |
-| [jeu/icons.js](./jeu/icons.js) | Icônes vectorielles et illustrations des projets |
+| [jeu/icons.js](./jeu/icons.js) | Icônes vectorielles et illustrations des aménagements |
 | [jeu/style.css](./jeu/style.css) | Affichage sur ordinateur et mobile |
 | [jeu/licence.html](./jeu/licence.html) | Licence en français, résumé et texte complet |
 | [jeu/assets](./jeu/assets) | Carte, illustrations, polices et licences des polices |

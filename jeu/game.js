@@ -119,7 +119,7 @@ function guide(){
   if(game.plan){
     const after=projection(game).current
     const gains=without.map((v,i)=>v-after[i]), i=gains.indexOf(Math.max(...gains))
-    return step('3. Termine le tour',gains[i]?`${risks[i]} : ${after[i]} % au lieu de ${without[i]} %`:isCare(game.plan)&&game.plan.site===9?'Sans pluie ce tour-ci, ce choix ne change rien':'Ton choix protégera les prochains tours',
+    return step('3. Termine le tour',gains[i]?`${risks[i]} : ${after[i]} % au lieu de ${without[i]} %`:isCare(game.plan)&&game.plan.site===9?'Sans pluie ce tour-ci, il n’en restera que la moitié':'Ton choix protégera les prochains tours',
       action('undo',icon('back')+' Annuler','undo'))
   }
   if(selected!==null) return step(projects[selected].care?'2. Touche le lieu jaune':'2. Choisis un lieu jaune',projects[selected].care?'Freine la pluie, à refaire régulièrement':projects[selected].slow?'Baisse immédiate, puis la plante grandit':'Le chiffre indique la baisse du risque',
@@ -166,7 +166,7 @@ function selectProject(i){
   if(selected===i) return deselect()
   if(projects[i].price>data.money) return notify('Budget insuffisant. Il manque '+(projects[i].price-data.money)+' pièces.')
   const list=targets(i)
-  if(!list.length) return notify('Aucun terrain disponible pour ce projet.')
+  if(!list.length) return notify('Aucun terrain disponible pour cet aménagement.')
   selected=i
   renderCards()
   renderMap()
@@ -348,7 +348,7 @@ function chooseSite(i){
 }
 function comparison(baseline,forecast){
   return `<div class="comparison">
-    <div class="compare-head"><b>Fin du tour ${data.round}</b><span>Sans projet</span><strong>Avec projet</strong></div>
+    <div class="compare-head"><b>Fin du tour ${data.round}</b><span>Sans</span><strong>Avec</strong></div>
     ${risks.map((name,i)=>`<div class="compare-line r${i}">
       <span>${riskIcon(i)}${name}</span><b>${baseline.current[i]} %</b><strong class="${forecast.current[i]>limit?'over':'under'}">${forecast.current[i]} %</strong>
     </div>`).join('')}</div>`
@@ -368,14 +368,14 @@ function preview(i,p){
     <div class="row project-info">${art(p)}<div><h3>${icon('pin')}${site.name}</h3>${relief(reduction)}
     ${recommended?`<small class="note">${icon('star')}Bonus local de 4 points inclus</small>`:''}</div></div>
     <p>${recommended||care?site.detail:describe(i,p)}</p>
-    ${care?`<p class="inset">${site.lasting}</p>${reduction[0]?'':'<p class="warning">Pas de pluie concernée ce tour-ci : cet entretien '+(i===9?'n’évitera rien':'n’évite rien pour l’instant')+'.</p>'}`:`<div class="lasting"><span>Protège ensuite à chaque épisode</span>${relief(shields(reduction))}
+    ${care?`<p class="inset">${site.lasting}</p>${reduction[0]?'':'<p class="warning">Pas de pluie concernée ce tour-ci : cet entretien ne sert à rien pour l’instant.</p>'}`:`<div class="lasting"><span>Protège ensuite à chaque épisode</span>${relief(shields(reduction))}
       ${pr.slow?`<small>${data.round<turns?'Encore jeune : '+fullSize+'.':'Trop tard pour grandir avant la fin de la partie.'}</small>`:''}</div>`}
     <div class="projection">
       <h3>${weatherIcon(data.event)}${data.event.name}</h3>
       ${comparison(noProject,future)}
     </div>
     <div class="funds-next ${short?'warning':''}"><span>${future.finished?'Budget restant':'Budget au prochain tour'}</span>${price(future.money)}
-      ${short?`<small>Tu devras passer le tour suivant. Le projet le moins cher coûte ${minimum} pièces.</small>`:''}
+      ${short?`<small>Tu devras passer le tour suivant. L’aménagement le moins cher coûte ${minimum} pièces.</small>`:''}
     </div>
     ${goalNote(future.current,turns-data.round)}
     <div class="row">${selected===null?action('back-site','Retour','secondary',`data-site="${i}"`):action('close',care?'Retour':'Autre lieu','secondary')}${action('place',(care?'Entretenir ':'Installer ')+price(pr.price),'primary',`data-site="${i}" data-project="${p}"`)}</div>`,'preview')
@@ -393,7 +393,7 @@ function inspect(i){
   const young=pr.slow&&(current||game.history.indexOf(b)===game.history.length-1)&&!data.finished
   const now=young?planted(b):effect(b)
   modal(pr.name,`
-    <div class="row">${art(b.project)}<div><h3>${sites[i].name}</h3><small>${current?'Chantier de ce tour':'Installation au tour '+(game.history.indexOf(b)+1)}</small></div></div>
+    <div class="row">${art(b.project)}<div><h3>${sites[i].name}</h3><small>${current?'Aménagement de ce tour':'Installation au tour '+(game.history.indexOf(b)+1)}</small></div></div>
     <p>${describe(i,b.project)}</p>
     <div><h3>Réduction des risques</h3>${relief(now)}</div>
     <div><h3>Protection à chaque épisode</h3>${relief(shields(now))}</div>
@@ -419,8 +419,8 @@ function rules(){
     </div>
     <h3>Bien choisir</h3>
     <div class="tips">
-      <div class="tiprow">${icon('star')}<p><b>Cherche les étoiles.</b> Un projet adapté au lieu réduit un risque de 4 points de plus.</p></div>
-      <div class="tiprow">${art(1)}<p><b>Agis tôt.</b> Un projet protège aussi aux épisodes suivants. Arbres et haies ont besoin d’un tour pour grandir.</p></div>
+      <div class="tiprow">${icon('star')}<p><b>Cherche les étoiles.</b> Un aménagement adapté au lieu réduit un risque de 4 points de plus.</p></div>
+      <div class="tiprow">${art(1)}<p><b>Agis tôt.</b> Un aménagement protège aussi aux épisodes suivants. Arbres et haies ont besoin d’un tour pour grandir.</p></div>
     </div>
     <h3>Gagner des étoiles</h3>
     <p>À la fin de la partie, seule ta jauge la plus haute compte pour les étoiles.</p>
@@ -429,7 +429,7 @@ function rules(){
     ${section('Les six aménagements',`<div class="rule-list">${projects.map((p,i)=>p.care?'':`<div>${art(i)}<p><b>${p.name}</b> ${price(p.price)}${relief(p.effect)}<small>Lieu idéal : ${best(i)}${p.slow?'. Grandit en un tour':''}${p.rural?'. Loin des maisons, rafraîchit très peu':''}.</small></p></div>`).join('')}</div>`)}
     ${section('L’entretien',`<div class="rule-list">${projects.map((p,i)=>!p.care?'':`<div>${art(i)}<p><b>${p.name}</b> ${price(p.price)}<small>${sites.find(s=>s.choices[0]===i).detail} ${sites.find(s=>s.choices[0]===i).lasting}</small></p></div>`).join('')}</div><p>L’entretien compte comme le choix du tour. Tu peux le refaire autant de fois que tu veux. Il n’a pas d’effet sur la submersion marine.</p>`)}
     ${section('Les épisodes météo',`<div class="rule-list">${episodes.map(e=>`<div>${weatherIcon(e)}<p><b>${e.name}</b>${changes(e.change)}</p></div>`).join('')}</div>`)}
-    ${section('Le calcul des risques',`<p>Les jauges vont de 0 à 100. Une baisse de 10 points fait passer une jauge de 45 % à 35 %.</p><p>Chaque tranche complète de 5 points retirés par un projet évite aussi 1 point de hausse à chaque épisode, dès sa pose. Ces protections se cumulent.</p><p>Arbres et haies commencent avec la moitié de leur effet. Le reste s’ajoute à la fin du tour suivant.</p><p>Face à une submersion marine, seule la zone humide de l’estuaire protège : elle évite ${shoreShield} points de hausse.</p>`)}
+    ${section('Le calcul des risques',`<p>Tout s’additionne à chaque tour : ta jauge de départ, moins l’effet de ton choix, plus la météo.</p><p>Tes aménagements affaiblissent aussi la météo, à chaque tour. C’est leur protection. Avec une protection de 3, une canicule de 20 points n’en ajoute que 17.</p><p>Les jauges vont de 0 à 100. Une baisse de 10 points fait passer une jauge de 45 % à 35 %.</p><p>Chaque tranche complète de 5 points retirés par un aménagement donne aussi 1 point de protection, à chaque épisode et dès sa pose. Ces protections s’additionnent.</p><p>Arbres et haies commencent avec la moitié de leur effet. Le reste s’ajoute à la fin du tour suivant.</p><p>Face à une submersion marine, seule la zone humide de l’estuaire protège : elle retire ${shoreShield} points à la montée.</p>`)}
     ${section('Les défis et la carte',`<p>La coupe ouvre quatre défis et la partie classique. Chaque défi a sa propre météo. Changer de défi remplace la partie en cours.</p><p>Glisse la carte pour l’explorer. Utilise les boutons + et −, la molette ou deux doigts pour zoomer.</p>`)}
     <small>Jeu pédagogique : les nombres sont simplifiés. Repères « Et en Bretagne ? » : projections de <a href="${factSource}" target="_blank" rel="noopener">Météo-France</a>.</small>
     ${action('about','Mentions et licence','secondary')}
@@ -441,17 +441,17 @@ const introSteps=[
     <div class="intro-risks">${risks.map((name,i)=>`<span class="r${i}">${riskIcon(i)}<b>${name}</b></span>`).join('')}</div>
     <p>Ce coin de Bretagne doit faire face à ces trois risques.</p>
     <p class="inset">${goal}</p>`],
-  ()=>['Un chantier par tour',`
+  ()=>['Un aménagement par tour',`
     <div class="tips">
       <div class="tiprow">${icon('calendar')}<p><b>Regarde la météo.</b> Les six épisodes sont connus d’avance.</p></div>
-      <div class="tiprow">${icon('coin')}<p><b>Installe un projet.</b> Tu pars avec ${funds} pièces et tu en reçois ${grant} à chaque nouveau tour.</p></div>
+      <div class="tiprow">${icon('coin')}<p><b>Installe un aménagement.</b> Tu pars avec ${funds} pièces et tu en reçois ${grant} à chaque nouveau tour.</p></div>
       <div class="tiprow">${icon('next')}<p><b>Termine le tour.</b> La météo s’applique alors aux trois risques.</p></div>
     </div>`],
-  ()=>['Le bon projet au bon endroit',`
+  ()=>['Le bon choix au bon endroit',`
     <div class="tips">
-      <div class="tiprow">${icon('star')}<p><b>Suis les étoiles.</b> Elles signalent le projet le mieux adapté au lieu.</p></div>
+      <div class="tiprow">${icon('star')}<p><b>Suis les étoiles.</b> Elles signalent l’aménagement le mieux adapté au lieu.</p></div>
       <div class="tiprow">${art(0)}<p><b>Le lieu compte.</b> Des arbres rafraîchissent les maisons s’ils sont plantés tout près.</p></div>
-      <div class="tiprow">${icon('target')}<p><b>Agis tôt.</b> Un projet protège aussi aux épisodes suivants. Arbres et haies ont besoin d’un tour pour grandir.</p></div>
+      <div class="tiprow">${icon('target')}<p><b>Agis tôt.</b> Un aménagement protège aussi aux épisodes suivants. Arbres et haies ont besoin d’un tour pour grandir.</p></div>
     </div>`]
 ]
 function intro(step=0){
@@ -465,8 +465,8 @@ function details(){
   const shield=data.protection.map((v,i)=>v+shields(planted(game.plan))[i])
   modal('Côtes-d’Armor',`
     <p>${goal}</p>
-    <div class="table">${risks.map((name,i)=>`<div class="resultline r${i}">${riskIcon(i)}${name}<span>${data.current[i]} %</span><b title="Hausse évitée">−${shield[i]} pt${shield[i]===1?'':'s'}</b></div>`).join('')}</div>
-    <small>À droite, la hausse évitée à chaque épisode grâce à tes aménagements.</small>
+    <div class="table">${risks.map((name,i)=>`<div class="resultline r${i}">${riskIcon(i)}${name}<span>${data.current[i]} %</span><b title="Protection de tes aménagements">−${shield[i]} pt${shield[i]===1?'':'s'}</b></div>`).join('')}</div>
+    <small>À droite, la protection de tes aménagements : les points qu’ils retirent à la météo à chaque épisode.</small>
     <p class="inset">${advice[data.current.indexOf(Math.max(...data.current))]}</p>
     <small>Ce bassin versant breton est fictif. Les jauges sont des indices de jeu, sans lien avec les prévisions locales.</small>
     ${data.results.length?action('journal','Journal des tours','secondary'):action('rules','Règle du jeu')}`)
@@ -476,9 +476,9 @@ function forecast(index=data.round-1) {
   const current=index===game.history.length
   const r=past?data.results[index]:projection(game,game.plan,index).results[index]
   const e=r.event
-  const intro=past?(r.build?projects[r.build.project].name+' · '+sites[r.build.site].name:'Aucun chantier ce tour-ci'):
+  const intro=past?(r.build?projects[r.build.project].name+' · '+sites[r.build.site].name:'Aucun aménagement ce tour-ci'):
     current?'Risques après la météo du tour':'Risques à la fin du tour '+(index+1)
-  const explanation=past?'Les valeurs incluent le chantier et la météo de ce tour.':
+  const explanation=past?'Les valeurs incluent l’aménagement et la météo de ce tour.':
     current?'La prévision tient compte des aménagements déjà installés.':
     'Cette projection suppose que tu ne construis plus rien d’ici là. Tes prochains choix peuvent encore la changer.'
   modal('Calendrier météo',`
@@ -631,40 +631,50 @@ function journal(){
       <div id="trend" aria-live="polite"></div>
       <small>La zone verte correspond à l’objectif de 50 % ou moins.</small>
     </div>
-    <div class="report">${data.results.map((r,j)=>`<div class="inset"><p>${r.build?art(r.build.project):weatherIcon(r.event)}<span><strong>${j+1}. ${r.event.name}</strong><br>${r.build?projects[r.build.project].name+' · '+sites[r.build.site].name:'Aucun chantier'}</span></p>${changes(r.after.map((v,i)=>v-r.before[i]))}</div>`).join('')}</div>
+    <div class="report">${data.results.map((r,j)=>`<div class="inset"><p>${r.build?art(r.build.project):weatherIcon(r.event)}<span><strong>${j+1}. ${r.event.name}</strong><br>${r.build?projects[r.build.project].name+' · '+sites[r.build.site].name:'Aucun aménagement'}</span></p>${changes(r.after.map((v,i)=>v-r.before[i]))}</div>`).join('')}</div>
     <small>Chaque ligne indique la variation des risques sur tout le tour, météo comprise.</small>
     ${data.finished?action('final','Voir le bilan'):action('close','Retour à la carte')}`,'journal')
   showTrend(end.indexOf(Math.max(...end)))
+}
+// The turn written as an addition, one column per risk. Whatever is already in place shows up
+// only as weaker weather, so that nothing is counted twice.
+function ledger(r){
+  const care=isCare(r.build)
+  const weather=r.event.change.map((v,i)=>v-r.blocked[i]+(care?r.cared[i]:0))
+  const less=nums=>nums.map(n=>-n)
+  const rows=[
+    r.build&&[art(r.build.project),care?projects[r.build.project].title:'Ton choix : '+projects[r.build.project].name,less(care?r.cared:planted(r.build))],
+    [weatherIcon(r.event),'La météo : '+r.event.name,weather,r.event.change],
+    r.grown.some(Boolean)&&[art(r.older.project),projects[r.older.project].name+' a grandi',less(r.grown)]
+  ].filter(Boolean)
+  const bounded=r.after.some((v,i)=>v!==r.before[i]+rows.reduce((sum,row)=>sum+row[2][i],0))
+  const line=(kind,label,cells)=>`<tr class="${kind}"><th scope="row"><span>${label}</span></th>${cells.map((cell,i)=>`<td class="r${i}">${cell}</td>`).join('')}</tr>`
+  return `<table class="ledger">
+    <thead><tr><td></td>${risks.map((name,i)=>`<th scope="col" class="r${i}">${riskIcon(i)}<span>${i===2?'Chaleur':name}</span></th>`).join('')}</tr></thead>
+    <tbody>${line('from','Avant le tour',r.before.map(v=>v+' %'))}
+    ${rows.map(([picture,label,nums,full=nums])=>line('',picture+'<span>'+label+'</span>',nums.map((n,i)=>(n?signed(n):'<i>0</i>')+(n===full[i]?'':`<small>au lieu de ${signed(full[i])}</small>`)))).join('')}
+    ${line('to','= Fin du tour',r.after.map(v=>`<b${v>limit?' class="over"':''}>${v} %</b>`))}</tbody>
+  </table>${weather.some((v,i)=>v!==r.event.change[i])?'<small>« Au lieu de » : tes aménagements affaiblissent la météo.</small>':''}${bounded?'<small>Une jauge reste toujours entre 0 et 100 %.</small>':''}`
 }
 function endTurn(){
   if(data.finished)return finalReport()
   if(game.plan)return resolve()
   const canAct=availableBuilds(data.installed).some(b=>costs(b)<=data.money)
-  modal('Passer ce tour ?',`
-    <p>${canAct?'Tu peux encore réaliser un aménagement. Si tu passes, la météo s’appliquera sans nouvelle protection.':'Ton budget ne permet plus de réaliser de chantier ce tour-ci.'}</p>
-    <div class="row">${weatherIcon(data.event)}<div><h3>${data.event.name}</h3>${changes(data.event.change)}</div></div>
-    ${table(data.current,projection(game,null).current)}
+  const idle=projection(game,null)
+  modal(canAct?'Finir sans aménager ?':'Passer ce tour ?',`
+    <p>${canAct?`Tu as encore ${data.money} pièces et tu n’as rien installé ce tour-ci. Voici ce qui se passera si tu continues ainsi.`:'Ton budget ne permet aucun aménagement ce tour-ci. Voici l’effet de la météo.'}</p>
+    ${ledger(idle.results.at(-1))}
+    ${goalNote(idle.current,turns-data.round)}
     ${data.round<turns?`<div class="funds-next">Budget au prochain tour ${price(data.money+grant)}</div>`:''}
-    ${goalNote(projection(game,null).current,turns-data.round)}
-    ${action('pass','Passer le tour '+icon('next'))}${action('close',canAct?'Choisir un projet':'Retour','secondary')}`)
+    ${canAct?action('close','Choisir un aménagement')+action('pass','Finir le tour sans aménager','secondary'):action('pass','Passer le tour '+icon('next'))+action('close','Retour à la carte','secondary')}`,'pass')
 }
 function showResult(){
   const r=data.results.at(-1), n=data.results.length
-  const care=isCare(r.build), upkeep=r.cared.some(Boolean)
-  const kept=r.blocked.map((v,i)=>v-r.cared[i])
   const saved=r.blocked.reduce((a,b)=>a+b,0)
   const advise=saved||data.finished?'':r.event.coastal?seaAdvice:advice[r.event.type]
-  const cause=(picture,label,effects)=>`<div>${picture}<span>${label}</span>${effects}</div>`
   modal('<span class="eyebrow">'+missionLabel()+'</span>Tour '+n+' · '+r.event.name,`
     <p>${r.event.story}</p>
-    <div class="causes">
-      ${cause(r.build?art(r.build.project):icon('shovel'),r.build?care?projects[r.build.project].title:'Ton choix : '+projects[r.build.project].name:'Aucun aménagement ce tour-ci',care?(upkeep?relief(r.cared):'<small>rien à freiner ce tour-ci</small>'):relief(planted(r.build)))}
-      ${cause(weatherIcon(r.event),'La météo',changes(r.event.change))}
-      ${!care&&upkeep?cause(art(6),'Entretien déjà fait',relief(r.cared)):''}
-      ${kept.some(Boolean)?cause(icon('check'),'Hausse évitée par tes aménagements',relief(kept)):''}
-      ${r.grown.some(Boolean)?cause(art(r.older.project),projects[r.older.project].name+' : pleine taille',relief(r.grown)):''}
-    </div>
-    ${table(r.before,r.after)}
+    ${ledger(r)}
     ${data.finished?'':goalNote(r.after,turns-n)}
     ${advise?`<div class="inset">${advise}</div>`:''}
     ${factHTML(r.event)}

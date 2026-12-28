@@ -2,7 +2,7 @@
 const risks = ['Inondation', 'Sécheresse', 'Îlot de chaleur']
 const projects = [
   {
-    name: 'Arbres', price: 25, effect: [3, 3, 11], slow: true,
+    name: 'Arbres', price: 25, effect: [3, 4, 13], slow: true,
     description: 'Les arbres ombragent le sol. En libérant de la vapeur d’eau par leurs feuilles, ils rafraîchissent aussi l’air.',
     // Away from the houses, trees help the soil far more than they cool the town.
     rural: [6, 6, 2],
@@ -13,7 +13,7 @@ const projects = [
     description: 'Une haie en travers de la pente ralentit le ruissellement. L’eau a plus de temps pour pénétrer dans le sol.'
   },
   {
-    name: 'Zone humide', price: 35, effect: [13, 7, 2],
+    name: 'Zone humide', price: 35, effect: [12, 6, 1],
     description: 'Quand la rivière déborde, la prairie humide accueille une partie de l’eau. Elle peut ensuite la restituer peu à peu.'
   },
   {
@@ -55,12 +55,12 @@ const sites = [
   {name: 'Le chemin des bois', x: 65.5, y: 65.8, choices: [4,1,0], bonus: 0,
     detail: 'Un chemin perméable aide la pluie à s’infiltrer avant d’arriver aux maisons.'},
   // Upkeep has its own places, which can be chosen again at any turn.
-  {name: 'Sous le pont', x: 32.4, y: 53.4, choices: [6], against: (event, age) => event.type===0 && !event.coastal ? Math.max(0, 8-2*age) : 0,
+  {name: 'Sous le pont', x: 32.4, y: 53.4, choices: [6], against: (event, age) => event.type===0 && !event.coastal ? Math.max(0, 16-4*age) : 0,
     detail: 'Retirer les branches et les arbres tombés laisse passer l’eau sous le pont. Inutile de creuser tout le lit, car l’eau irait plus vite inonder l’aval.',
-    lasting: 'Évite 8 points de hausse à chaque épisode de pluie, puis 2 de moins à chaque tour.'},
-  {name: 'Les rues du bourg', x: 53.4, y: 53.6, choices: [7], against: (event, age) => event.runoff && !age ? 12 : 0,
+    lasting: 'S’il pleut ce tour-ci, la jauge Inondation monte de 16 points de moins. Ensuite, cette protection perd 4 points par tour.'},
+  {name: 'Les rues du bourg', x: 53.4, y: 53.6, choices: [7], against: (event, age) => event.runoff ? [20,10][age] || 0 : 0,
     detail: 'Des grilles et des tuyaux propres évacuent mieux la pluie des rues. Mais ils ne retiennent pas une rivière qui déborde.',
-    lasting: 'Évite 12 points de hausse pendant les fortes pluies ou un orage, ce tour-ci seulement.'}
+    lasting: 'Si de fortes pluies ou un orage arrivent ce tour-ci, la jauge Inondation monte de 20 points de moins. Au tour suivant, de 10 points de moins.'}
 ]
 // Regional figures: Météo-France, « Quel climat futur en Bretagne ? », consulted in December 2026.
 const factSource = 'https://meteofrance.com/changement-climatique/quel-climat-futur-en-bretagne'
@@ -75,7 +75,7 @@ const episodes = [
     story: 'Au soleil, les toits et les pavés chauffent. Le soir, le bourg garde plus de chaleur que les bois.'},
   {name: 'Sécheresse',
     fact: 'Les sols seraient secs 140 jours par an vers 2050, contre 124 entre 1976 et 2005.',
-    type: 1, change: [0,22,3],
+    type: 1, change: [0,20,3],
     story: 'Les jours sans pluie se succèdent. Le débit de la rivière baisse et les cultures ont soif.'},
   {name: 'Orage violent',
     fact: 'Les pluies les plus fortes de l’année seraient 10 % plus intenses vers 2050.',
@@ -83,7 +83,7 @@ const episodes = [
     story: 'Une averse intense s’abat sur les champs. L’eau dévale les pentes et les sols secs absorbent mal la pluie.'},
   {name: 'Étiage sévère',
     fact: 'Les pluies d’été diminueraient de 11 % vers 2050.',
-    type: 1, change: [0,22,3],
+    type: 1, change: [0,20,3],
     story: 'Le niveau de la rivière est très bas. Économiser l’eau permet d’en laisser davantage aux milieux aquatiques.'},
   {name: 'Canicule',
     fact: 'Les jours à plus de 35 °C reviendraient en moyenne chaque année vers 2050.',
@@ -91,7 +91,7 @@ const episodes = [
     story: 'Plusieurs nuits chaudes se suivent. Les surfaces minérales libèrent la chaleur stockée pendant la journée.'},
   {name: 'Grande crue',
     fact: 'Les pluies les plus fortes de l’année seraient 18 % plus intenses vers 2100.',
-    icon:'flood', type: 0, change: [30,-5,0],
+    icon:'flood', type: 0, change: [46,-5,0],
     story: 'Les sols sont gorgés d’eau. La rivière sort de son lit près du pont. Les prés humides lui laissent de la place.'},
   {name: 'Mois sans pluie',
     fact: 'Les pluies d’été diminueraient de 26 % vers 2100.',
@@ -103,7 +103,7 @@ const episodes = [
     story: 'Même au petit matin, il fait encore plus de 20 °C. Près de la place, les murs restituent la chaleur du jour.'},
   {name: 'Submersion marine',
     fact: 'La mer monterait d’environ 26 cm vers 2050 et 64 cm vers 2100.',
-    icon:'wave', type: 0, coastal: true, change: [30,0,0],
+    icon:'wave', type: 0, coastal: true, change: [34,0,0],
     story: 'Grande marée et tempête poussent la mer dans l’estuaire. Seule sa zone humide peut lui laisser de la place. Haies et sols perméables n’y changent rien.'}
 ]
 // The original game is the default. Each optional challenge has a fixed six-turn forecast.
