@@ -10,7 +10,9 @@ function data(file){
 const css=read('style.css').replace(/url\((assets\/[^)]+)\)/g,(_,name)=>'url('+data(name)+')')
 const scripts=[]
 let html=read('index.html')
+  .replace(/ *<script defer src="frequentation.js"><\/script>\n/,'') // pas de compteur de visites dans le fichier autonome
   .replace(/<link rel="preload".*?>/,'')
+  .replace(/ *<link rel="apple-touch-icon".*?>\n/,'')
   .replace(/<link rel="stylesheet".*?>/,()=>'<style>'+css+'</style>')
   .replaceAll('assets/goutte.svg',data('assets/goutte.svg'))
   .replace(/<script defer src="(.+?)"><\/script>/g,(_,src)=>{scripts.push(read(src).replace("'licence.html'","'https://climatpocket22.vercel.app/licence.html'"));return ''})

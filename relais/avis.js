@@ -62,10 +62,11 @@ export async function receive(request, save) {
   }
 }
 
-// Opinions are private. The public site never lists them: only trial versions do,
-// and Vercel shows those to signed-in members of the team alone.
+// Opinions are private. The public address never lists them: only trial versions and the
+// technical address of a deployment do, and Vercel shows those to signed-in members of the team alone.
 export async function review(request, load) {
-  if (process.env.VERCEL_ENV !== 'preview') return empty(404)
+  const technical = process.env.VERCEL_URL && request.headers.get('host') === process.env.VERCEL_URL
+  if (process.env.VERCEL_ENV !== 'preview' && !technical) return empty(404)
   const {searchParams} = new URL(request.url)
   const folder = searchParams.get('dossier') === 'essais' ? 'essais' : 'avis'
   const since = searchParams.get('depuis') || ''

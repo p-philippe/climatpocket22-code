@@ -123,9 +123,13 @@ assert.match(name,/^avis\/\d{4}-\d\d-\d\dT[\d-]+Z-[0-9a-f]{8}\.json$/)
 assert.deepEqual([stored.note,stored.avis,Object.keys(stored).join()],[5,'Super jeu','id,recu,note,avis'])
 for(let i=0;i<39;i++) assert.equal(await send(good),204)
 assert.equal(await send(good),429)
-const ask=query=>review(new Request('https://relais.test/api/avis'+query),async(prefix,wanted)=>
+const ask=(query,headers={})=>review(new Request('https://relais.test/api/avis'+query,{headers}),async(prefix,wanted)=>
   [...files.keys()].filter(n=>n.startsWith(prefix)&&wanted(n)).map(n=>JSON.parse(files.get(n))))
 assert.equal((await ask('')).status,404)
+process.env.VERCEL_URL='climat-pocket-essai.vercel.app'
+assert.equal((await ask('',{host:'climatpocket22.vercel.app'})).status,404)
+assert.equal((await ask('',{host:process.env.VERCEL_URL})).status,200)
+delete process.env.VERCEL_URL
 process.env.VERCEL_ENV='preview'
 assert.equal(await send(good,{ip:'2'}),204)
 assert.equal((await (await ask('')).json()).avis.length,40)

@@ -104,12 +104,19 @@ function render(popped=false) {
   $('.risks').setAttribute('aria-label','But : chaque risque à 50 % ou moins à la fin du 6ᵉ tour. '+risks.map((n,i)=>n+' '+data.current[i]+' %'+(data.finished?'':', '+ahead[i]+' % prévus à la fin du tour')).join('. '))
   $('#meters').innerHTML=risks.map((name,i)=>`<span class="meter r${i}">${riskIcon(i)}<span>${name}</span><b>${data.current[i]} %</b><span class="track"><span class="ahead" style="width:${ahead[i]}%"></span><span style="width:${data.current[i]}%"></span></span>${data.finished?'':`<small class="${ahead[i]>limit?'over':'under'}">Fin<span> du tour</span> : <strong>${ahead[i]} %</strong></small>`}</span>`).join('')
   $('#meteo').innerHTML=`${weatherIcon(data.event)}<span><small>${data.finished?'Dernier tour':'Météo du tour'} ${icon('right')}</small><strong>${data.event.name}</strong>${changes(data.event.change)}</span>`
-  // Ending the turn only becomes the main action once something is built.
+  // The turn can always be ended; the button only stands out once something is built.
   const idle=!data.finished&&!game.plan
   $('#advance').className=idle?'secondary':'primary'
   $('#advance').innerHTML=(data.finished?'Voir le bilan':idle?'Passer le tour':'Fin du tour')+' '+icon('next')
   renderCards()
   renderMap(popped)
+}
+// Upkeep that holds nothing back this turn: say whether it will still help at the next one.
+function idleCare(){
+  if(data.round===turns) return 'Cet entretien ne sert à rien pour ce dernier tour'
+  const next=build=>projection(game,build,data.round).current[0]
+  const gain=next(null)-next(game.plan)
+  return 'Sans effet ce tour-ci'+(gain?`, mais ${pointsText(gain)} de moins au prochain`:' ni au prochain')
 }
 // One line that always says what to do now, and why it matters for the goal.
 function guide(){
@@ -119,7 +126,7 @@ function guide(){
   if(game.plan){
     const after=projection(game).current
     const gains=without.map((v,i)=>v-after[i]), i=gains.indexOf(Math.max(...gains))
-    return step('3. Termine le tour',gains[i]?`${risks[i]} : ${after[i]} % au lieu de ${without[i]} %`:isCare(game.plan)&&game.plan.site===9?'Sans pluie ce tour-ci, il n’en restera que la moitié':'Ton choix protégera les prochains tours',
+    return step('3. Termine le tour',gains[i]?`${risks[i]} : ${after[i]} % au lieu de ${without[i]} %`:isCare(game.plan)?idleCare():'Ton choix protégera les prochains tours',
       action('undo',icon('back')+' Annuler','undo'))
   }
   if(selected!==null) return step(projects[selected].care?'2. Touche le lieu jaune':'2. Choisis un lieu jaune',projects[selected].care?'Freine la pluie, à refaire régulièrement':projects[selected].slow?'Baisse immédiate, puis la plante grandit':'Le chiffre indique la baisse du risque',
@@ -325,13 +332,16 @@ map.addEventListener('focusin',e=>{
 })
 window.addEventListener('resize',measure)
 
-function modal(title,content,kind='normal'){
+// The keyboard focus starts on the main action when it is in view, otherwise on the close button.
+function modal(title,content,kind='normal',focus='.sheet>.primary,.row>.primary'){
   $('#notice').hidden=true
   dialog.dataset.kind=kind
   dialog.innerHTML=`<section class="sheet">${closeBtn}<h2 id="modal-title">${title}</h2>${content}</section>`
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
-  dialog.querySelector('.round').focus({preventScroll:true})
+  const main=dialog.querySelector(focus)
+  const inView=main&&main.getBoundingClientRect().bottom<=dialog.getBoundingClientRect().bottom
+  ;(inView?main:dialog.querySelector('.round')).focus({preventScroll:true})
 }
 function closeModal(){if(dialog.open)dialog.close()}
 function chooseSite(i){
@@ -512,9 +522,9 @@ function about(){
   modal('Mentions et licence',`
     <p><b>Le jeu.</b> Climat Pocket est un jeu pédagogique. Le bassin versant est fictif et les nombres sont simplifiés : ce n’est ni une prévision ni un conseil pour un lieu réel.</p>
     <p><b>Sources.</b> Repères « Et en Bretagne ? » : projections de ${link(factSource,'Météo-France')}. La carte et les illustrations des aménagements ont été générées par IA. Polices Lilita One et Nunito, sous licence SIL OFL.</p>
-    <p><b>Tes données.</b> Ni compte, ni publicité, ni mesure d’audience. Ta partie reste dans ce navigateur. Les avis sont anonymes, gardés dans un espace privé et relus avec l’aide d’une IA.</p>
+    <p><b>Tes données.</b> Ni compte, ni publicité. Ta partie reste dans ce navigateur. Les avis sont anonymes, gardés dans un espace privé et relus avec l’aide d’une IA.</p>
     <p><b>Code.</b> ${link('https://github.com/p-philippe/climatpocket22-code','Code source')}, logiciel libre sous EUPL 1.2 : ${link('licence.html','lire la licence')}.</p>
-    <p class="inset"><b>Mentions légales.</b> Ce site est édité à titre non professionnel par un particulier, qui a choisi de rester anonyme comme la loi le permet. Hébergeur : Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis. Pour toute remarque : bouton « Avis ».</p>
+    <p class="inset"><b>Mentions légales.</b> Ce site est édité à titre non professionnel par un particulier, qui a choisi de rester anonyme comme la loi le permet. Hébergeur : Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis. Ce site mesure sa fréquentation avec Vercel Web Analytics, de façon anonyme et sans cookie publicitaire. Pour toute remarque : bouton « Avis ».</p>
     ${action('feedback',icon('talk')+'Donner mon avis','secondary')}`)
 }
 function feedback(){
@@ -567,10 +577,10 @@ async function sendFeedback(form){
   error.hidden=false
 }
 function restart(){
-  modal('Nouvelle partie ?',`<p>Tu repartiras au premier tour avec 100 pièces. La partie en cours sera remplacée. Tes étoiles et tes records seront conservés.</p><div class="row">${action('close','Annuler','secondary')}${action('new','Recommencer')}</div>`)
+  modal('Nouvelle partie ?',`<p>Tu repartiras au premier tour avec 100 pièces. La partie en cours sera remplacée. Tes étoiles et tes records seront conservés.</p><div class="row">${action('close','Annuler','secondary')}${action('new','Recommencer')}</div>`,'normal','.secondary')
 }
 function starsHTML(stars) {
-  return `<span class="stars" aria-label="${stars} étoile${stars===1?'':'s'} sur 3">${[0,1,2].map(n=>icon('star',n<stars?'':'empty')).join('')}</span>`
+  return `<span class="stars" role="img" aria-label="${stars} étoile${stars===1?'':'s'} sur 3">${[0,1,2].map(n=>icon('star',n<stars?'':'empty')).join('')}</span>`
 }
 const byLevel=()=>missions.map((m,i)=>({m,i})).sort((a,b)=>a.m.level-b.m.level)
 // The next challenge still to win, following the displayed order.
@@ -603,7 +613,7 @@ function selectMission(i){
     <p class="inset">${goal}</p>
     <div class="row"><b>Niveau ${levels[mission.level].toLowerCase()}</b><b>6 tours</b>${price(funds)}<span>+ ${grant} par tour</span></div>
     ${replace?'<small class="warning">Lancer ce défi remplacera la partie en cours. Les étoiles et les records restent acquis.</small>':''}
-    <div class="row">${action('missions','Retour','secondary')}${action('launch','Commencer '+icon('next'),'primary',`data-id="${i}"`)}</div>`)
+    <div class="row">${action('missions','Retour','secondary')}${action('launch','Commencer '+icon('next'),'primary',`data-id="${i}"`)}</div>`,'normal',replace?'.secondary':undefined)
 }
 function riskChart(index) {
   const values=[initial,...data.results.map(r=>r.after)].map(row=>row[index])
@@ -631,7 +641,7 @@ function journal(){
       <div id="trend" aria-live="polite"></div>
       <small>La zone verte correspond à l’objectif de 50 % ou moins.</small>
     </div>
-    <div class="report">${data.results.map((r,j)=>`<div class="inset"><p>${r.build?art(r.build.project):weatherIcon(r.event)}<span><strong>${j+1}. ${r.event.name}</strong><br>${r.build?projects[r.build.project].name+' · '+sites[r.build.site].name:'Aucun aménagement'}</span></p>${changes(r.after.map((v,i)=>v-r.before[i]))}</div>`).join('')}</div>
+    <div class="report" tabindex="0" role="region" aria-label="Récapitulatif des tours">${data.results.map((r,j)=>`<div class="inset"><p>${r.build?art(r.build.project):weatherIcon(r.event)}<span><strong>${j+1}. ${r.event.name}</strong><br>${r.build?projects[r.build.project].name+' · '+sites[r.build.site].name:'Aucun aménagement'}</span></p>${changes(r.after.map((v,i)=>v-r.before[i]))}</div>`).join('')}</div>
     <small>Chaque ligne indique la variation des risques sur tout le tour, météo comprise.</small>
     ${data.finished?action('final','Voir le bilan'):action('close','Retour à la carte')}`,'journal')
   showTrend(end.indexOf(Math.max(...end)))
@@ -695,6 +705,7 @@ function starReport(stars){
     <p>${missing.length?`Pour ${stars?(stars+1)+' étoiles':'gagner'}, il fallait encore baisser ${listed(missing)}.`:'Tes trois jauges sont à 40 % ou moins : c’est le maximum !'}</p>`
 }
 function finalReport(){
+  if(!game.seen){game.seen=true;write('game',game)}
   const stars=starsFor(data.current)
   const next=data.won?nextMission():undefined
   const other=data.won?null:secondChance(game)
@@ -857,8 +868,9 @@ render()
 measure()
 document.fonts.ready.then(measure)
 if(data.finished){
+  // Once read, the summary stays one tap away: the player gets the map back.
   saveResult()
-  finalReport()
+  if(!game.seen)finalReport()
 } else if(firstVisit) {
   write('intro',true)
   intro()

@@ -40,6 +40,8 @@ Ouvre ensuite <http://127.0.0.1:3000/>. Pour héberger la version web sur un ser
 
 Chaque envoi sur la branche `main` lance les tests, puis met à jour la version en ligne avec Vercel.
 
+Pour ménager les 10 Go de l’offre gratuite, Vercel ne construit que `main` (`ignoreCommand` de [vercel.json](./vercel.json)). Pour obtenir l’adresse d’essai d’une branche, écris `[apercu]` dans le message de son dernier commit.
+
 ### Tester et produire le fichier autonome
 
 Ces commandes utilisent Node.js, sans dépendance à installer.
@@ -60,6 +62,7 @@ Modifie les fichiers de `jeu/`, puis relance la compilation pour mettre à jour 
 | [jeu/licence.html](./jeu/licence.html) | Licence en français, résumé et texte complet |
 | [jeu/assets](./jeu/assets) | Carte, illustrations, polices et licences des polices |
 | [tests.mjs](./tests.mjs) | Vérification des scénarios, prévisions, budgets, scores et sauvegardes |
+| [tests/page.mjs](./tests/page.mjs) | Partie entière jouée dans un navigateur |
 | [compiler.mjs](./compiler.mjs) | Production de la version HTML autonome |
 
 ### Licence
