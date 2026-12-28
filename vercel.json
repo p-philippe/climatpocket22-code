@@ -1,0 +1,14 @@
+{
+  "framework": null,
+  "buildCommand": "node tests.mjs",
+  "outputDirectory": "jeu",
+  "regions": ["cdg1"],
+  "redirects": [
+    {
+      "source": "/:path((?!api/).*)",
+      "has": [{"type": "host", "value": "climat-pocket.vercel.app"}],
+      "destination": "https://climatpocket22.vercel.app/:path",
+      "permanent": true
+    }
+  ]
+}
